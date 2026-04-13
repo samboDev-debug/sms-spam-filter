@@ -1,0 +1,35 @@
+import streamlit as st
+import joblib
+
+# 1. Load the pre-trained model and vectorizer
+# We use a try-except block just in case the files are missing
+try:
+    model = joblib.load('spam_model.pkl')
+    vectorizer = joblib.load('vectorizer.pkl')
+except Exception as e:
+    st.error(f"Error loading model files: {e}")
+
+# 2. Build the Web Interface
+st.title("📱 SMS Spam Detector")
+st.write("Enter a text message below to check if it's spam or a normal message.")
+
+# Create a text area for the user to type their message
+user_input = st.text_area("Message Input:", placeholder="Type your message here...")
+
+# Create a button to trigger the prediction
+if st.button("Check Message"):
+    if user_input.strip() == "":
+        st.warning("Please enter a message to check.")
+    else:
+        # 3. Process the input and make a prediction
+        # Convert the text into numbers using the loaded vectorizer
+        vec_input = vectorizer.transform([user_input])
+        
+        # Make the prediction (0 = Ham, 1 = Spam)
+        prediction = model.predict(vec_input)
+        
+        # 4. Display the result beautifully
+        if prediction[0] == 1:
+            st.error("🚨 Warning: This looks like SPAM!")
+        else:
+            st.success("✅ Safe: This is NOT SPAM.")
